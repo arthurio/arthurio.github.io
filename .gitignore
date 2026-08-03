@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 *.pyo
 .env
+test-results/
+playwright-report/
