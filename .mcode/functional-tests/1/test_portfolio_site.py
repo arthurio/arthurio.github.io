@@ -185,6 +185,12 @@ class TestNavigation:
             section = soup.find(id=section_id)
             assert section is not None, f"Section with id='{section_id}' not found"
 
+    def test_hero_section_has_id(self, soup):
+        """Hero section must have id='hero' (spec-required anchor)."""
+        hero = soup.find(id="hero")
+        assert hero is not None, "Section with id='hero' not found"
+        assert hero.name == "section", f"Expected <section>, got <{hero.name}>"
+
     def test_header_is_sticky(self, soup):
         """Header should have fixed positioning (sticky behavior)."""
         header = soup.find("header")
@@ -230,10 +236,11 @@ class TestMetaTags:
         assert og is not None, "og:url meta tag not found"
         assert "arthurio.github.io" in og["content"]
 
-    def test_og_image(self, soup):
+    def test_og_image_removed(self, soup):
+        """og:image was removed because the SVG favicon is not valid for og:image
+        (social platforms require raster PNG/JPG). Verify it is absent."""
         og = soup.find("meta", property="og:image")
-        assert og is not None, "og:image meta tag not found"
-        assert len(og["content"]) > 0
+        assert og is None, "og:image meta tag should be absent (SVG is not valid for og:image)"
 
     def test_twitter_card(self, soup):
         tc = soup.find("meta", attrs={"name": "twitter:card"})
