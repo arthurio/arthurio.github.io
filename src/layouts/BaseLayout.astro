@@ -7,7 +7,7 @@ interface Props {
 import "../styles/global.css";
 
 const { title, description } = Astro.props;
-const siteUrl = "https://arthurio.github.io";
+const siteUrl = Astro.site ? Astro.site.href.replace(/\/$/, "") : "https://arthurio.github.io";
 ---
 
 <!doctype html>
