@@ -7,8 +7,6 @@ meta tags, dark mode toggle, CSS bundling, and avatar image.
 """
 
 import json
-import re
-import time
 
 import pytest
 import requests
