@@ -1,5 +1,25 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Browser, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+const VIEWPORTS = {
+  mobile: { width: 375, height: 812 },
+  tablet: { width: 768, height: 1024 },
+  desktop: { width: 1280, height: 800 },
+} as const;
+
+async function withViewport(
+  browser: Browser,
+  viewport: { width: number; height: number },
+  fn: (page: Page) => Promise<void>,
+): Promise<void> {
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  try {
+    await fn(page);
+  } finally {
+    await context.close();
+  }
+}
 
 test.describe("Page render smoke test", () => {
   test("page loads successfully with correct title and heading", async ({
@@ -90,55 +110,35 @@ test.describe("Responsive layout checks", () => {
   test("mobile viewport: page renders, hamburger menu exists", async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      viewport: { width: 375, height: 812 },
+    await withViewport(browser, VIEWPORTS.mobile, async (page) => {
+      await page.goto("/");
+      await expect(page.locator("body")).toBeVisible();
+      const hamburger = page.locator("#mobile-menu-toggle");
+      await expect(hamburger).toBeVisible();
     });
-    const page = await context.newPage();
-    await page.goto("/");
-
-    // Page renders
-    await expect(page.locator("body")).toBeVisible();
-
-    // Hamburger menu button exists
-    const hamburger = page.locator("#mobile-menu-toggle");
-    await expect(hamburger).toBeVisible();
-
-    await context.close();
   });
 
   test("tablet viewport: page renders", async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 768, height: 1024 },
+    await withViewport(browser, VIEWPORTS.tablet, async (page) => {
+      await page.goto("/");
+      await expect(page.locator("body")).toBeVisible();
+      await expect(
+        page.locator("h1").filter({ hasText: "Arthur Rio" }),
+      ).toBeVisible();
     });
-    const page = await context.newPage();
-    await page.goto("/");
-
-    await expect(page.locator("body")).toBeVisible();
-    await expect(
-      page.locator("h1").filter({ hasText: "Arthur Rio" }),
-    ).toBeVisible();
-
-    await context.close();
   });
 
   test("desktop viewport: page renders, navigation is visible", async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
+    await withViewport(browser, VIEWPORTS.desktop, async (page) => {
+      await page.goto("/");
+      await expect(page.locator("body")).toBeVisible();
+      const desktopNav = page.locator(
+        'nav[aria-label="Main navigation"] ul.hidden.md\\:flex',
+      );
+      await expect(desktopNav).toBeVisible();
     });
-    const page = await context.newPage();
-    await page.goto("/");
-
-    await expect(page.locator("body")).toBeVisible();
-
-    // Desktop nav should be visible
-    const desktopNav = page.locator(
-      'nav[aria-label="Main navigation"] ul.hidden.md\\:flex',
-    );
-    await expect(desktopNav).toBeVisible();
-
-    await context.close();
   });
 });
 
@@ -225,36 +225,27 @@ test.describe("Dark mode toggle", () => {
 
 test.describe("Screenshot comparison", () => {
   test("mobile viewport screenshot", async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 375, height: 812 },
+    await withViewport(browser, VIEWPORTS.mobile, async (page) => {
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveScreenshot("mobile.png", { fullPage: true });
     });
-    const page = await context.newPage();
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await expect(page).toHaveScreenshot("mobile.png", { fullPage: true });
-    await context.close();
   });
 
   test("tablet viewport screenshot", async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 768, height: 1024 },
+    await withViewport(browser, VIEWPORTS.tablet, async (page) => {
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveScreenshot("tablet.png", { fullPage: true });
     });
-    const page = await context.newPage();
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await expect(page).toHaveScreenshot("tablet.png", { fullPage: true });
-    await context.close();
   });
 
   test("desktop viewport screenshot", async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
+    await withViewport(browser, VIEWPORTS.desktop, async (page) => {
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveScreenshot("desktop.png", { fullPage: true });
     });
-    const page = await context.newPage();
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await expect(page).toHaveScreenshot("desktop.png", { fullPage: true });
-    await context.close();
   });
 });
 
