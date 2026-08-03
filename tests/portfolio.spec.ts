@@ -185,8 +185,7 @@ test.describe("Meta tag validation", () => {
 test.describe("Dark mode toggle", () => {
   test("theme toggle button exists", async ({ page }) => {
     await page.goto("/");
-    // There are two theme-toggle buttons (desktop + mobile), verify at least one is attached
-    const toggle = page.locator("#theme-toggle").first();
+    const toggle = page.locator(".theme-toggle").first();
     await expect(toggle).toBeAttached();
   });
 
@@ -196,7 +195,7 @@ test.describe("Dark mode toggle", () => {
     await page.goto("/");
 
     const html = page.locator("html");
-    const toggle = page.locator("#theme-toggle").first();
+    const toggle = page.locator(".theme-toggle").first();
 
     // Get initial state
     const initiallyDark = await html.evaluate((el) =>
@@ -221,6 +220,41 @@ test.describe("Dark mode toggle", () => {
     } else {
       await expect(html).not.toHaveClass(/dark/);
     }
+  });
+});
+
+test.describe("Screenshot comparison", () => {
+  test("mobile viewport screenshot", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 375, height: 812 },
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveScreenshot("mobile.png", { fullPage: true });
+    await context.close();
+  });
+
+  test("tablet viewport screenshot", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 768, height: 1024 },
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveScreenshot("tablet.png", { fullPage: true });
+    await context.close();
+  });
+
+  test("desktop viewport screenshot", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveScreenshot("desktop.png", { fullPage: true });
+    await context.close();
   });
 });
 

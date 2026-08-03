@@ -4,6 +4,8 @@ interface Props {
   description: string;
 }
 
+import "../styles/global.css";
+
 const { title, description } = Astro.props;
 const siteUrl = "https://arthurio.github.io";
 const ogImage = `${siteUrl}/favicon.svg`;
@@ -52,9 +54,6 @@ const ogImage = `${siteUrl}/favicon.svg`;
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <!-- Global Styles -->
-    <link rel="stylesheet" href="/src/styles/global.css" />
 
     <!-- Dark mode initialization (prevent FOUC) -->
     <script is:inline>
