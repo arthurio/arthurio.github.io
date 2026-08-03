@@ -6,10 +6,15 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: "html",
+  reporter: [
+    ["html"],
+    ["json", { outputFile: `${process.env.MCODE_DIR}/fe_testing/playwright-results.json` }],
+  ],
   use: {
     baseURL: "http://localhost:4321",
     trace: "on-first-retry",
+    screenshot: "on",
+    video: "retain-on-failure",
   },
   projects: [
     {
