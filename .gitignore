@@ -1,1 +1,13 @@
 .DS_Store
+node_modules/
+dist/
+.astro/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+.env
+test-results/
+playwright-report/

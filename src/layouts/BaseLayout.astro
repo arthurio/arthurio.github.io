@@ -1,0 +1,74 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+
+import "../styles/global.css";
+
+const { title, description } = Astro.props;
+const siteUrl = Astro.site ? Astro.site.href.replace(/\/$/, "") : "https://arthurio.github.io";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={siteUrl} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- JSON-LD Structured Data -->
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: "Arthur Rio",
+        url: siteUrl,
+        email: "arthur.rio44@gmail.com",
+        jobTitle: "Software Engineer",
+        worksFor: {
+          "@type": "Organization",
+          name: "Notivize",
+        },
+        sameAs: [
+          "https://www.linkedin.com/in/arthurio/",
+          "https://github.com/arthurio",
+        ],
+      })}
+    />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Dark mode initialization (prevent FOUC) -->
+    <script is:inline>
+      (function () {
+        var theme = localStorage.getItem("theme");
+        if (
+          theme === "dark" ||
+          (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+  </head>
+  <body
+    class="min-h-screen bg-surface-50 text-surface-900 dark:bg-surface-950 dark:text-surface-100 antialiased"
+  >
+    <slot />
+  </body>
+</html>
