@@ -8,7 +8,6 @@ import "../styles/global.css";
 
 const { title, description } = Astro.props;
 const siteUrl = "https://arthurio.github.io";
-const ogImage = `${siteUrl}/favicon.svg`;
 ---
 
 <!doctype html>
@@ -24,7 +23,6 @@ const ogImage = `${siteUrl}/favicon.svg`;
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={siteUrl} />
-    <meta property="og:image" content={ogImage} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary" />
