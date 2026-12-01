@@ -136,7 +136,13 @@ test.describe('ascii command at 390px', () => {
 
   test('all categories render without horizontal page overflow', async ({ page }) => {
     await openSite(page);
-    for (const cmd of ['ascii list', 'ascii company', 'ascii software', 'ascii devops', 'ascii security']) {
+    for (const cmd of [
+      'ascii list',
+      'ascii company',
+      'ascii software',
+      'ascii devops',
+      'ascii security',
+    ]) {
       await runCommand(page, cmd);
       expect(await noOverflow(page), cmd).toBeLessThanOrEqual(0);
     }
