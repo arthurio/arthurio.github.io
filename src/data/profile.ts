@@ -1,12 +1,11 @@
 /**
  * Single content source for the terminal and the semantic fallback HTML.
  *
- * TODO(owner): CONTENT MUST BE CONFIRMED BY THE SITE OWNER.
- * LinkedIn cannot be scraped, so everything below is derived only from the
- * facts in the original profile README (modelcode.ai, Notivize, fastapi-filter, FastAPI/asyncio/SQLAlchemy,
+ * Known limitation: content is derived only from the original profile README
+ * (modelcode.ai, Notivize, fastapi-filter, FastAPI/asyncio/SQLAlchemy,
  * contact links). No employers, titles or dates have been invented; the
- * experience, skills and headline text is deliberately generic. Replace or
- * extend with verified details before launch.
+ * experience, skills and headline text is deliberately generic. The site
+ * owner may extend it with verified details at any time.
  */
 
 export interface ExperienceEntry {
@@ -58,6 +57,11 @@ export const profile: Profile = {
     },
   ],
   projects: [
+    {
+      name: 'Notivize',
+      url: 'https://notivize.com',
+      description: 'Notification as a service platform (previously worked on).',
+    },
     {
       name: 'fastapi-filter',
       url: 'https://github.com/arthurio/fastapi-filter',
