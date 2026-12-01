@@ -1,16 +1,16 @@
 """Functional tests: `ascii` command driven through the real built site in Chromium."""
-import json, os, pathlib, subprocess
+import json, os, pathlib, re, subprocess
 import pytest, requests
 
 BASE = f"http://localhost:{os.environ.get('PORT', '4173')}"
 HERE = pathlib.Path(__file__).parent
 REPO = HERE.parents[2]
-CATS = {
-    "company": ["modelcode", "notivize"],
-    "software": ["terminal", "python", "typescript", "git"],
-    "devops": ["docker", "kubernetes", "pipeline"],
-    "security": ["lock", "shield", "skull"],
-}
+SRC = (REPO / "src" / "data" / "ascii-art.ts").read_text(encoding="utf-8")
+MAX_WIDTH = int(re.search(r"ASCII_MAX_WIDTH\s*=\s*(\d+)", SRC).group(1))
+CATS = {}
+for _name, _cat in re.findall(r"name:\s*'([^']+)',\s*category:\s*'([^']+)'", SRC):
+    CATS.setdefault(_cat, []).append(_name)
+assert CATS, "failed to parse catalogue from src/data/ascii-art.ts"
 
 
 def drive(items):
@@ -80,7 +80,7 @@ def test_help_includes_ascii():
     assert any("ascii" in l["text"] for l in lines[1:])
 
 
-def test_all_art_lines_within_60_columns():
+def test_all_art_lines_within_max_columns():
     for cmd in [f"ascii {c}" for c in CATS]:
         for l in run(cmd)[1:]:
-            assert len(l["text"]) <= 60, (cmd, l["text"])
+            assert len(l["text"]) <= MAX_WIDTH, (cmd, l["text"])

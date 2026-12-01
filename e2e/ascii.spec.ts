@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ASCII_CATEGORIES, artByCategory } from '../src/data/ascii-art';
 import { openSite as openRaw, runCommand } from './helpers';
 
 /** Open the site and clear the welcome banner so only ascii output is in the log. */
@@ -7,6 +8,8 @@ async function openSite(page: Page): Promise<void> {
   await runCommand(page, 'clear');
   await expect(page.locator('#terminal-output > div')).toHaveCount(0);
 }
+
+const USAGE = 'usage: ascii [name|list|category]';
 
 const out = (page: Page) => page.locator('#terminal-output');
 
@@ -19,11 +22,11 @@ test.describe('ascii command', () => {
       await openSite(page);
       await runCommand(page, cmd);
       await expect(out(page).locator('.line-heading')).toHaveText('ASCII art:');
-      await expect(out(page)).toContainText('company: modelcode, notivize');
-      await expect(out(page)).toContainText('software: terminal, python, typescript, git');
-      await expect(out(page)).toContainText('devops: docker, kubernetes, pipeline');
-      await expect(out(page)).toContainText('security: lock, shield, skull');
-      await expect(out(page).locator('.line-dim')).toHaveText('usage: ascii [name|list|category]');
+      for (const category of ASCII_CATEGORIES) {
+        const names = artByCategory(category).map((a) => a.name);
+        await expect(out(page)).toContainText(`${category}: ${names.join(', ')}`);
+      }
+      await expect(out(page).locator('.line-dim')).toHaveText(USAGE);
     });
   }
 
@@ -47,8 +50,8 @@ test.describe('ascii command', () => {
     await expect(out(page).locator('.line-heading')).toHaveText('docker (devops)');
   });
 
-  const counts: Record<string, number> = { company: 11, software: 28, devops: 19, security: 26 };
-  for (const [category, count] of Object.entries(counts)) {
+  for (const category of ASCII_CATEGORIES) {
+    const count = artByCategory(category).reduce((n, a) => n + a.lines.length, 0);
     test(`ascii ${category} prints every piece in the category`, async ({ page }) => {
       await openSite(page);
       await runCommand(page, `ascii ${category}`);
@@ -63,7 +66,7 @@ test.describe('ascii command', () => {
     await openSite(page);
     await runCommand(page, 'ascii nope');
     await expect(out(page).locator('.line-error')).toHaveText("ascii: unknown art 'nope'");
-    await expect(out(page).locator('.line-dim')).toHaveText('usage: ascii [name|list|category]');
+    await expect(out(page).locator('.line-dim')).toHaveText(USAGE);
     await expect(out(page).locator('.line-art')).toHaveCount(0);
   });
 
