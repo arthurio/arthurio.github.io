@@ -13,7 +13,17 @@ import { parseInput } from './parser';
 import type { CompletionSource } from './completion';
 import { THEMES, nextTheme, type ThemeControl } from './theme';
 import type { ProjectsResult } from './github';
-import { blank, dim, error, heading, link, out, type CommandResult, type Line } from './types';
+import {
+  art as artLine,
+  blank,
+  dim,
+  error,
+  heading,
+  link,
+  out,
+  type CommandResult,
+  type Line,
+} from './types';
 
 /** Minimal rain surface the `matrix` command needs. */
 export interface RainControl {
@@ -238,7 +248,7 @@ const theme: Command = {
 const ASCII_SYNTAX = 'ascii [name|list|category]';
 
 function artLines(art: AsciiArt): Line[] {
-  return [heading(`${art.name} (${art.category})`), ...art.lines.map(out)];
+  return [heading(`${art.name} (${art.category})`), ...art.lines.map(artLine)];
 }
 
 export function runAscii(args: string[]): CommandResult {
@@ -248,7 +258,11 @@ export function runAscii(args: string[]): CommandResult {
       lines: [
         heading('ASCII art:'),
         ...ASCII_CATEGORIES.map((c) =>
-          out(`  ${c}: ${artByCategory(c).map((a) => a.name).join(', ')}`),
+          out(
+            `  ${c}: ${artByCategory(c)
+              .map((a) => a.name)
+              .join(', ')}`,
+          ),
         ),
         dim(`usage: ${ASCII_SYNTAX}`),
       ],

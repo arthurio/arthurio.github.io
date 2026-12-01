@@ -235,3 +235,16 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--fg-dim) transparent;
 }
+
+/* ASCII art must keep its column alignment: never wrap, scroll instead. */
+.line-art {
+  white-space: pre;
+  overflow-x: auto;
+}
+
+@media (max-width: 40rem) {
+  .line-art {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+}

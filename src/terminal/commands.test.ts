@@ -218,7 +218,7 @@ describe('ascii', () => {
     const { registry, ctx } = setup();
     const r = await registry.execute('ascii DOCKER', ctx);
     expect(r.lines[0]).toEqual({ text: 'docker (devops)', kind: 'heading' });
-    expect(r.lines.slice(1).every((l) => l.kind === 'output')).toBe(true);
+    expect(r.lines.slice(1).every((l) => l.kind === 'art')).toBe(true);
     expect(r.lines.length).toBeGreaterThan(2);
   });
 
