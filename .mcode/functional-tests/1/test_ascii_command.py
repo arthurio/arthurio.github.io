@@ -11,7 +11,6 @@ CATS = {
     "devops": ["docker", "kubernetes", "pipeline"],
     "security": ["lock", "shield", "skull"],
 }
-NAMES = [n for v in CATS.values() for n in v]
 
 
 def drive(items):
