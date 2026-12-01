@@ -196,3 +196,43 @@ describe('theme', () => {
     expect(root.dataset['theme']).toBe('amber');
   });
 });
+
+describe('ascii', () => {
+  it('is registered and exposes names, categories and list for completion', () => {
+    const { registry } = setup();
+    expect(registry.names).toContain('ascii');
+    const args = registry.argsFor('ascii');
+    expect(args).toEqual(expect.arrayContaining(['list', 'devops', 'docker', 'modelcode']));
+  });
+
+  it('lists categories and names', async () => {
+    const { registry, ctx } = setup();
+    for (const input of ['ascii', 'ascii list']) {
+      const t = texts(await registry.execute(input, ctx));
+      expect(t).toContain('company: modelcode, notivize');
+      expect(t).toContain('devops:');
+    }
+  });
+
+  it('prints named art as output lines only', async () => {
+    const { registry, ctx } = setup();
+    const r = await registry.execute('ascii DOCKER', ctx);
+    expect(r.lines[0]).toEqual({ text: 'docker (devops)', kind: 'heading' });
+    expect(r.lines.slice(1).every((l) => l.kind === 'output')).toBe(true);
+    expect(r.lines.length).toBeGreaterThan(2);
+  });
+
+  it('prints every piece in a category', async () => {
+    const { registry, ctx } = setup();
+    const t = texts(await registry.execute('ascii company', ctx));
+    expect(t).toContain('modelcode (company)');
+    expect(t).toContain('notivize (company)');
+  });
+
+  it('reports unknown names', async () => {
+    const { registry, ctx } = setup();
+    const r = await registry.execute('ascii nope', ctx);
+    expect(r.lines[0]).toEqual({ text: "ascii: unknown art 'nope'", kind: 'error' });
+    expect(r.lines[1]?.kind).toBe('dim');
+  });
+});

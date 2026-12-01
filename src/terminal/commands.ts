@@ -1,5 +1,13 @@
 /** Extensible command registry. Commands return structured lines, never HTML. */
 
+import {
+  ASCII_ART,
+  ASCII_CATEGORIES,
+  artByCategory,
+  findArt,
+  isAsciiCategory,
+  type AsciiArt,
+} from '../data/ascii-art';
 import type { Profile } from '../data/profile';
 import { parseInput } from './parser';
 import type { CompletionSource } from './completion';
@@ -227,9 +235,56 @@ const theme: Command = {
   run: (args, ctx) => runTheme(args, ctx.theme),
 };
 
+const ASCII_SYNTAX = 'ascii [name|list|category]';
+
+function artLines(art: AsciiArt): Line[] {
+  return [heading(`${art.name} (${art.category})`), ...art.lines.map(out)];
+}
+
+export function runAscii(args: string[]): CommandResult {
+  const arg = args[0]?.toLowerCase();
+  if (arg === undefined || arg === 'list') {
+    return {
+      lines: [
+        heading('ASCII art:'),
+        ...ASCII_CATEGORIES.map((c) =>
+          out(`  ${c}: ${artByCategory(c).map((a) => a.name).join(', ')}`),
+        ),
+        dim(`usage: ${ASCII_SYNTAX}`),
+      ],
+    };
+  }
+  const art = findArt(arg);
+  if (art) return { lines: artLines(art) };
+  if (isAsciiCategory(arg)) {
+    return { lines: artByCategory(arg).flatMap((a) => [...artLines(a), blank()]) };
+  }
+  return {
+    lines: [error(`ascii: unknown art '${args[0] ?? ''}'`), dim(`usage: ${ASCII_SYNTAX}`)],
+  };
+}
+
+const ascii: Command = {
+  name: 'ascii',
+  summary: 'show ASCII art (software, devops, security, logos)',
+  usage: ASCII_SYNTAX,
+  args: ['list', ...ASCII_CATEGORIES, ...ASCII_ART.map((a) => a.name)],
+  run: (args) => runAscii(args),
+};
+
 export function createDefaultRegistry(themeNames: readonly string[] = THEMES): CommandRegistry {
   const registry = new CommandRegistry();
-  for (const command of [help, whoami, experience, skills, projects, contact, clear, matrix]) {
+  for (const command of [
+    help,
+    whoami,
+    experience,
+    skills,
+    projects,
+    contact,
+    clear,
+    matrix,
+    ascii,
+  ]) {
     registry.register(command);
   }
   registry.register({ ...theme, args: themeNames });
