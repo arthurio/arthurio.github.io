@@ -1,16 +1,35 @@
-[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2-direct.svg)](https://vshymanskyy.github.io/StandWithUkraine/)
+# arthurio.github.io
 
-### Hi there 👋
+Personal site of Arthur Rio: a matrix digital-rain background with an interactive hacker terminal. Built with Vite 7 + TypeScript 5 and deployed to GitHub Pages (user site, served at the domain root) via GitHub Actions.
 
-- 🔭 **I’m currently working on**: Building the best notification as a service platform @Notivize.
-- 🌱 **I’m currently learning**: FastAPI, asyncio, sqlalchemy 🐍
-- 👯 **I'm actively working on**: https://github.com/arthurio/fastapi-filter
-- 💬 **Ask me about**: Why you should join Notivize 🦄
-- 📫 **How to reach me**: arthur.rio44@gmail.com
-- 😄 **Pronouns**: he/him/his
+Profile content (name, email, links, current projects such as [fastapi-filter](https://github.com/arthurio/fastapi-filter) and Notivize, learning topics) lives in `src/data/profile.ts`. Note: this repo previously held the GitHub profile README; that profile README no longer exists.
 
-[![linkedin](https://img.shields.io/badge/Linked_In-0A66C2?style=for-the-badge&logo=LinkedIn&logoColor=white)](https://www.linkedin.com/in/arthurio/) [![github](https://img.shields.io/badge/GitHub-000000?style=for-the-badge&logo=GitHub&logoColor=white)](https://github.com/arthurio)
+## Requirements
 
-## Stats
+Node >= 22 (see `.nvmrc`).
 
-![](https://github-readme-stats.vercel.app/api?username=arthurio&hide_title=true&show_icons=true&count_private=true&theme=radical)
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Install | `npm ci` |
+| Dev server | `npm run dev` |
+| Build (typecheck + bundle) | `npm run build` |
+| Preview build (port 4173) | `npm run preview` |
+| Unit tests (Vitest, jsdom) | `npm test` |
+| E2E tests (Playwright) | `npm run test:e2e` |
+| Lint | `npm run lint` |
+| Typecheck | `npm run typecheck` |
+| Format | `npm run format` |
+
+Lighthouse CI: `npm run build && npx @lhci/cli@0.14.x autorun --config=lighthouserc.json`.
+
+## Deployment
+
+`.github/workflows/pages.yml` lints, typechecks, tests, builds, runs e2e and Lighthouse, then deploys `dist` on pushes to `main`. The default `base: './'` in `vite.config.ts` works at the domain root; do not set `VITE_BASE`.
+
+**Manual step:** in the repository settings, go to Settings -> Pages and set Source to "GitHub Actions".
+
+## Fonts
+
+Self-hosted JetBrains Mono (SIL OFL 1.1); the license is kept at `public/fonts/JETBRAINS-MONO-LICENSE.md`.
