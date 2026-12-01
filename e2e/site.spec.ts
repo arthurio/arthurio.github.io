@@ -70,6 +70,18 @@ test.describe('terminal', () => {
     expect(text).toContain('Tab completes, arrow up/down browse history.');
   });
 
+  test('ascii lists and renders art within the viewport', async ({ page }) => {
+    await openSite(page);
+    await runCommand(page, 'ascii list');
+    await expect(page.locator('#terminal-output')).toContainText('company: modelcode, notivize');
+    await runCommand(page, 'ascii docker');
+    await expect(page.locator('#terminal-output')).toContainText('docker (devops)');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('whoami prints the profile', async ({ page }) => {
     await openSite(page);
     await runCommand(page, 'whoami');

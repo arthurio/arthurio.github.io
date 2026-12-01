@@ -1,6 +1,6 @@
 /** Structured terminal output. Commands never produce HTML. */
 
-export type LineKind = 'output' | 'heading' | 'dim' | 'error' | 'input' | 'link';
+export type LineKind = 'output' | 'art' | 'heading' | 'dim' | 'error' | 'input' | 'link';
 
 export interface Line {
   text: string;
@@ -16,6 +16,7 @@ export interface CommandResult {
 }
 
 export const out = (text: string): Line => ({ text, kind: 'output' });
+export const art = (text: string): Line => ({ text, kind: 'art' });
 export const heading = (text: string): Line => ({ text, kind: 'heading' });
 export const dim = (text: string): Line => ({ text, kind: 'dim' });
 export const error = (text: string): Line => ({ text, kind: 'error' });
